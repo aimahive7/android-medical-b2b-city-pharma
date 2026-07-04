@@ -1,0 +1,3408 @@
+User: **Design a modern, intuitive, and fully responsive Android mobile application named "City Pharma" for customers to search, compare, and order medicines from nearby medical stores. The design should follow Material Design 3 principles with a clean healthcare-inspired interface using white, blue, and green accents, clear typography, rounded cards, and smooth navigation. Prioritize accessibility, simplicity, and a seamless user experience.**
+
+### Core Features & User Flow
+
+#### 1. Authentication
+
+* User Registration
+* Secure Login
+* OTP verification via mobile number
+* Forgot Password
+* Guest browsing (optional)
+
+#### 2. Location & Store Discovery
+
+* Allow users to set their current location using GPS or manually select a location.
+* Display nearby medical stores based on location.
+* Include filters such as:
+
+  * Distance
+  * Store Rating
+  * Open Now
+  * Home Delivery Available
+* Display stores in both List View and Map View.
+
+#### 3. Search Medicines
+
+* Global search bar with instant suggestions.
+* Search by:
+
+  * Medicine Name
+  * Generic Name
+  * Brand Name
+  * Manufacturer
+* Voice search support (optional).
+
+#### 4. Medicine Dashboard
+
+Display each medicine in a clean product card with:
+
+* Medicine Image
+* Medicine Name
+* Generic/Composition
+* Manufacturer
+* Category
+* MRP
+* Discounted Price
+* Percentage Discount
+* Stock Status (In Stock / Limited Stock / Out of Stock)
+* Prescription Required (Yes/No)
+* Pack Size
+* Quantity Selector (+ / -)
+* Add to Cart button
+* Save to Wishlist button
+
+#### 5. Medicine Details Page
+
+Include:
+
+* Complete Medicine Information
+* Composition
+* Dosage Form
+* Strength
+* Manufacturer Details
+* Storage Instructions
+* Usage Information
+* Side Effects
+* Precautions
+* Prescription Requirement
+* Available Offers
+* Similar Medicines
+* Customer Reviews & Ratings
+
+#### 6. Shopping Cart
+
+Display:
+
+* Selected Medicines
+* Quantity Controls
+* Price Summary
+* Discount Applied
+* GST Calculation
+* Delivery Charges
+* Platform Charges (if applicable)
+* Coupon Code
+* Grand Total
+* Continue to Checkout button
+
+#### 7. Checkout Process
+
+Allow users to:
+
+* Choose Delivery Method:
+
+  * Home Delivery
+  * Store Pickup
+* Select Delivery Address
+* Add Delivery Instructions
+* Choose Preferred Delivery Time
+* Review Order Summary
+
+#### 8. Estimate Approval Workflow
+
+Before payment:
+
+* Send the order request to the selected medical store.
+* Generate an Estimated Bill.
+* Display order status:
+
+  * Pending Store Review
+  * Approved
+  * Modified
+  * Rejected
+* If the store modifies medicine availability or pricing, show a comparison of the original and updated estimate.
+* Allow the customer to Accept or Reject the revised estimate.
+
+#### 9. Payment
+
+Enable payment only after store approval.
+
+Support:
+
+* UPI
+* Credit Card
+* Debit Card
+* Net Banking
+* Digital Wallets
+* Cash on Delivery (if supported by the store)
+
+Display:
+
+* Final Bill
+* GST
+* Delivery Charges
+* Total Amount Payable
+
+#### 10. Invoice
+
+After successful payment:
+
+* Generate a professional PDF Invoice.
+* Allow:
+
+  * Download PDF
+  * Share Invoice
+  * View Invoice History
+
+#### 11. Order Tracking
+
+Display real-time order stages:
+
+* Order Placed
+* Store Approval
+* Preparing Order
+* Ready for Pickup
+* Out for Delivery
+* Delivered
+* Completed
+
+#### 12. User Profile
+
+Include:
+
+* Personal Information
+* Saved Addresses
+* Order History
+* Prescription Uploads
+* Saved Payment Methods
+* Wishlist
+* Notifications
+* Help & Support
+* Privacy Settings
+
+### Additional Features
+
+* Prescription Upload (camera or gallery)
+* Medicine Availability Indicator
+* Store Ratings & Reviews
+* Favorite Medical Stores
+* Push Notifications
+* Order Cancellation (before approval)
+* Reorder Previous Purchases
+* Medicine Reminder (optional)
+* Dark Mode Support
+* Multilingual Support (English, Hindi, Marathi)
+
+### UI/UX Guidelines
+
+* Follow Material Design 3.
+* Mobile-first responsive layout.
+* Clean healthcare-themed interface with generous spacing.
+* Rounded cards and buttons.
+* Bottom Navigation Bar:
+
+  * Home
+  * Search
+  * Cart
+  * Orders
+  * Profile
+* Sticky search bar on Home.
+* Floating Action Button for quick medicine search.
+* Consistent icons and subtle animations.
+* Fast-loading screens with skeleton loaders.
+* Display meaningful empty states and error screens.
+
+### Deliverables
+
+Generate complete high-fidelity UI designs for:
+
+1. Splash Screen
+2. Login & Registration
+3. Home Dashboard
+4. Nearby Medical Stores
+5. Search Results
+6. Medicine Details
+7. Shopping Cart
+8. Checkout
+9. Estimate Approval Screen
+10. Payment Screen
+11. Order Tracking
+12. Invoice Preview
+13. Order History
+14. User Profile
+15. Settings
+16. Notifications
+17. Wishlist
+
+The design should feel modern, trustworthy, premium, and easy to use, similar to leading healthcare applications while remaining optimized for fast medicine ordering and seamless communication between customers and medical stores.
+
+Model: # City Pharma - Complete Android Mobile Application Design
+
+## Full Implementation with All 17 Screens
+
+```kotlin
+// build.gradle.kts (app level)
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+    id("kotlin-kapt")
+    id("dagger.hilt.android.plugin")
+    id("kotlin-parcelize")
+}
+
+android {
+    namespace = "com.citypharma.app"
+    compileSdk = 34
+
+    defaultConfig {
+        applicationId = "com.citypharma.app"
+        minSdk = 24
+        targetSdk = 34
+        versionCode = 1
+        versionName = "1.0.0"
+    }
+
+    buildFeatures {
+        compose = true
+    }
+
+    composeOptions {
+        kotlinCompilerExtensionVersion = "1.5.4"
+    }
+}
+
+dependencies {
+    // Compose BOM
+    implementation(platform("androidx.compose:compose-bom:2024.01.00"))
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.material:material-icons-extended")
+    implementation("androidx.compose.ui:ui-tooling-preview")
+    implementation("androidx.activity:activity-compose:1.8.2")
+    implementation("androidx.navigation:navigation-compose:2.7.6")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.7.0")
+    
+    // Accompanist
+    implementation("com.google.accompanist:accompanist-systemuicontroller:0.32.0")
+    implementation("com.google.accompanist:accompanist-pager:0.32.0")
+    
+    // Coil
+    implementation("io.coil-kt:coil-compose:2.5.0")
+    
+    // Hilt
+    implementation("com.google.dagger:hilt-android:2.48")
+    kapt("com.google.dagger:hilt-compiler:2.48")
+    implementation("androidx.hilt:hilt-navigation-compose:1.1.0")
+    
+    // Lottie
+    implementation("com.airbnb.android:lottie-compose:6.3.0")
+    
+    // Google Maps
+    implementation("com.google.maps.android:maps-compose:4.3.0")
+    
+    debugImplementation("androidx.compose.ui:ui-tooling")
+}
+```
+
+```kotlin
+// Theme.kt - Material Design 3 Healthcare Theme
+package com.citypharma.app.ui.theme
+
+import android.app.Activity
+import android.os.Build
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import androidx.core.view.WindowCompat
+
+// Color Palette - Healthcare Inspired
+object CityPharmaColors {
+    // Primary Blues
+    val PrimaryBlue = Color(0xFF1565C0)
+    val PrimaryBlueLight = Color(0xFF42A5F5)
+    val PrimaryBlueDark = Color(0xFF0D47A1)
+    val PrimaryBlueContainer = Color(0xFFE3F2FD)
+    
+    // Secondary Greens
+    val SecondaryGreen = Color(0xFF2E7D32)
+    val SecondaryGreenLight = Color(0xFF66BB6A)
+    val SecondaryGreenDark = Color(0xFF1B5E20)
+    val SecondaryGreenContainer = Color(0xFFE8F5E9)
+    
+    // Accent Colors
+    val AccentTeal = Color(0xFF00897B)
+    val AccentOrange = Color(0xFFFF8F00)
+    val AccentRed = Color(0xFFD32F2F)
+    val AccentPurple = Color(0xFF7B1FA2)
+    
+    // Neutrals
+    val White = Color(0xFFFFFFFF)
+    val Background = Color(0xFFF8FAFE)
+    val Surface = Color(0xFFFFFFFF)
+    val SurfaceVariant = Color(0xFFF1F5F9)
+    val OnSurface = Color(0xFF1A1C1E)
+    val OnSurfaceVariant = Color(0xFF44474F)
+    val Outline = Color(0xFFE2E8F0)
+    val OutlineVariant = Color(0xFFC4C7C5)
+    
+    // Status Colors
+    val Success = Color(0xFF4CAF50)
+    val Warning = Color(0xFFFFA726)
+    val Error = Color(0xFFEF5350)
+    val Info = Color(0xFF29B6F6)
+    
+    // Dark Theme
+    val DarkBackground = Color(0xFF121212)
+    val DarkSurface = Color(0xFF1E1E1E)
+    val DarkSurfaceVariant = Color(0xFF2C2C2C)
+}
+
+val InterFontFamily = FontFamily(
+    Font(android.R.font.sans_serif, FontWeight.Normal),
+    Font(android.R.font.sans_serif_medium, FontWeight.Medium),
+    Font(android.R.font.sans_serif, FontWeight.SemiBold),
+    Font(android.R.font.sans_serif_medium, FontWeight.Bold)
+)
+
+val CityPharmaTypography = Typography(
+    displayLarge = TextStyle(
+        fontWeight = FontWeight.Bold,
+        fontSize = 32.sp,
+        lineHeight = 40.sp,
+        letterSpacing = (-0.25).sp
+    ),
+    displayMedium = TextStyle(
+        fontWeight = FontWeight.Bold,
+        fontSize = 28.sp,
+        lineHeight = 36.sp
+    ),
+    displaySmall = TextStyle(
+        fontWeight = FontWeight.Bold,
+        fontSize = 24.sp,
+        lineHeight = 32.sp
+    ),
+    headlineLarge = TextStyle(
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 22.sp,
+        lineHeight = 28.sp
+    ),
+    headlineMedium = TextStyle(
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 20.sp,
+        lineHeight = 26.sp
+    ),
+    headlineSmall = TextStyle(
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 18.sp,
+        lineHeight = 24.sp
+    ),
+    titleLarge = TextStyle(
+        fontWeight = FontWeight.Medium,
+        fontSize = 16.sp,
+        lineHeight = 24.sp
+    ),
+    titleMedium = TextStyle(
+        fontWeight = FontWeight.Medium,
+        fontSize = 14.sp,
+        lineHeight = 20.sp,
+        letterSpacing = 0.15.sp
+    ),
+    titleSmall = TextStyle(
+        fontWeight = FontWeight.Medium,
+        fontSize = 12.sp,
+        lineHeight = 16.sp,
+        letterSpacing = 0.1.sp
+    ),
+    bodyLarge = TextStyle(
+        fontWeight = FontWeight.Normal,
+        fontSize = 16.sp,
+        lineHeight = 24.sp,
+        letterSpacing = 0.5.sp
+    ),
+    bodyMedium = TextStyle(
+        fontWeight = FontWeight.Normal,
+        fontSize = 14.sp,
+        lineHeight = 20.sp,
+        letterSpacing = 0.25.sp
+    ),
+    bodySmall = TextStyle(
+        fontWeight = FontWeight.Normal,
+        fontSize = 12.sp,
+        lineHeight = 16.sp,
+        letterSpacing = 0.4.sp
+    ),
+    labelLarge = TextStyle(
+        fontWeight = FontWeight.Medium,
+        fontSize = 14.sp,
+        lineHeight = 20.sp,
+        letterSpacing = 0.1.sp
+    ),
+    labelMedium = TextStyle(
+        fontWeight = FontWeight.Medium,
+        fontSize = 12.sp,
+        lineHeight = 16.sp,
+        letterSpacing = 0.5.sp
+    ),
+    labelSmall = TextStyle(
+        fontWeight = FontWeight.Medium,
+        fontSize = 10.sp,
+        lineHeight = 14.sp,
+        letterSpacing = 0.5.sp
+    )
+)
+
+private val LightColorScheme = lightColorScheme(
+    primary = CityPharmaColors.PrimaryBlue,
+    onPrimary = CityPharmaColors.White,
+    primaryContainer = CityPharmaColors.PrimaryBlueContainer,
+    onPrimaryContainer = CityPharmaColors.PrimaryBlueDark,
+    secondary = CityPharmaColors.SecondaryGreen,
+    onSecondary = CityPharmaColors.White,
+    secondaryContainer = CityPharmaColors.SecondaryGreenContainer,
+    onSecondaryContainer = CityPharmaColors.SecondaryGreenDark,
+    tertiary = CityPharmaColors.AccentTeal,
+    onTertiary = CityPharmaColors.White,
+    background = CityPharmaColors.Background,
+    onBackground = CityPharmaColors.OnSurface,
+    surface = CityPharmaColors.Surface,
+    onSurface = CityPharmaColors.OnSurface,
+    surfaceVariant = CityPharmaColors.SurfaceVariant,
+    onSurfaceVariant = CityPharmaColors.OnSurfaceVariant,
+    outline = CityPharmaColors.Outline,
+    outlineVariant = CityPharmaColors.OutlineVariant,
+    error = CityPharmaColors.Error,
+    onError = CityPharmaColors.White
+)
+
+private val DarkColorScheme = darkColorScheme(
+    primary = CityPharmaColors.PrimaryBlueLight,
+    onPrimary = CityPharmaColors.PrimaryBlueDark,
+    primaryContainer = Color(0xFF1A3A5C),
+    onPrimaryContainer = CityPharmaColors.PrimaryBlueLight,
+    secondary = CityPharmaColors.SecondaryGreenLight,
+    onSecondary = CityPharmaColors.SecondaryGreenDark,
+    secondaryContainer = Color(0xFF1A3D1E),
+    onSecondaryContainer = CityPharmaColors.SecondaryGreenLight,
+    tertiary = Color(0xFF4DB6AC),
+    onTertiary = Color(0xFF003735),
+    background = CityPharmaColors.DarkBackground,
+    onBackground = Color(0xFFE2E2E6),
+    surface = CityPharmaColors.DarkSurface,
+    onSurface = Color(0xFFE2E2E6),
+    surfaceVariant = CityPharmaColors.DarkSurfaceVariant,
+    onSurfaceVariant = Color(0xFFC4C7C5),
+    outline = Color(0xFF3C3C3C),
+    outlineVariant = Color(0xFF44474F),
+    error = Color(0xFFFFB4AB),
+    onError = Color(0xFF690005)
+)
+
+@Composable
+fun CityPharmaTheme(
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    dynamicColor: Boolean = true,
+    content: @Composable () -> Unit
+) {
+    val colorScheme = when {
+        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
+            val context = LocalContext.current
+            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+        }
+        darkTheme -> DarkColorScheme
+        else -> LightColorScheme
+    }
+
+    val view = LocalView.current
+    if (!view.isInEditMode) {
+        SideEffect {
+            val window = (view.context as Activity).window
+            window.statusBarColor = colorScheme.background.toArgb()
+            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkTheme
+        }
+    }
+
+    MaterialTheme(
+        colorScheme = colorScheme,
+        typography = CityPharmaTypography,
+        content = content
+    )
+}
+```
+
+```kotlin
+// Navigation.kt
+package com.citypharma.app.navigation
+
+import androidx.compose.runtime.Composable
+import androidx.navigation.NavHostController
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
+
+sealed class Screen(val route: String) {
+    object Splash : Screen("splash")
+    object Login : Screen("login")
+    object Register : Screen("register")
+    object OtpVerification : Screen("otp_verification/{phone}")
+    object ForgotPassword : Screen("forgot_password")
+    object Home : Screen("home")
+    object NearbyStores : Screen("nearby_stores")
+    object Search : Screen("search")
+    object SearchResults : Screen("search_results/{query}")
+    object MedicineDetails : Screen("medicine_details/{medicineId}")
+    object Cart : Screen("cart")
+    object Checkout : Screen("checkout")
+    object EstimateApproval : Screen("estimate_approval/{orderId}")
+    object Payment : Screen("payment/{orderId}")
+    object OrderTracking : Screen("order_tracking/{orderId}")
+    object Invoice : Screen("invoice/{orderId}")
+    object OrderHistory : Screen("order_history")
+    object Profile : Screen("profile")
+    object Settings : Screen("settings")
+    object Notifications : Screen("notifications")
+    object Wishlist : Screen("wishlist")
+    object PrescriptionUpload : Screen("prescription_upload")
+}
+
+sealed class BottomNavItem(
+    val route: String,
+    val title: String,
+    val icon: String
+) {
+    object Home : BottomNavItem("home", "Home", "home")
+    object Search : BottomNavItem("search", "Search", "search")
+    object Cart : BottomNavItem("cart", "Cart", "shopping_cart")
+    object Orders : BottomNavItem("order_history", "Orders", "receipt_long")
+    object Profile : BottomNavItem("profile", "Profile", "person")
+}
+```
+
+```kotlin
+// Models.kt
+package com.citypharma.app.data.models
+
+import android.os.Parcelable
+import kotlinx.parcelize.Parcelize
+
+@Parcelize
+data class User(
+    val id: String = "",
+    val name: String = "",
+    val phone: String = "",
+    val email: String = "",
+    val profileImage: String? = null,
+    val addresses: List<Address> = emptyList(),
+    val defaultAddressId: String? = null
+) : Parcelable
+
+@Parcelize
+data class Address(
+    val id: String = "",
+    val label: String = "",
+    val fullAddress: String = "",
+    val landmark: String? = null,
+    val city: String = "",
+    val state: String = "",
+    val pincode: String = "",
+    val latitude: Double = 0.0,
+    val longitude: Double = 0.0,
+    val isDefault: Boolean = false
+) : Parcelable
+
+@Parcelize
+data class MedicalStore(
+    val id: String = "",
+    val name: String = "",
+    val address: String = "",
+    val phone: String = "",
+    val image: String? = null,
+    val rating: Float = 0f,
+    val reviewCount: Int = 0,
+    val distance: Float = 0f,
+    val isOpen: Boolean = true,
+    val openTime: String = "08:00 AM",
+    val closeTime: String = "10:00 PM",
+    val hasHomeDelivery: Boolean = true,
+    val deliveryCharges: Double = 0.0,
+    val freeDeliveryAbove: Double? = null,
+    val latitude: Double = 0.0,
+    val longitude: Double = 0.0,
+    val isFavorite: Boolean = false,
+    val licenseNumber: String = "",
+    val estimatedDeliveryTime: String = "30-45 min"
+) : Parcelable
+
+@Parcelize
+data class Medicine(
+    val id: String = "",
+    val name: String = "",
+    val genericName: String = "",
+    val composition: String = "",
+    val manufacturer: String = "",
+    val category: String = "",
+    val dosageForm: String = "",
+    val strength: String = "",
+    val packSize: String = "",
+    val mrp: Double = 0.0,
+    val discountedPrice: Double? = null,
+    val discountPercentage: Int = 0,
+    val image: String? = null,
+    val images: List<String> = emptyList(),
+    val prescriptionRequired: Boolean = false,
+    val stockStatus: StockStatus = StockStatus.IN_STOCK,
+    val description: String = "",
+    val usage: String = "",
+    val sideEffects: String = "",
+    val precautions: String = "",
+    val storageInstructions: String = "",
+    val expiryDate: String? = null,
+    val batchNumber: String? = null,
+    val rating: Float = 0f,
+    val reviewCount: Int = 0,
+    val isWishlisted: Boolean = false
+) : Parcelable
+
+enum class StockStatus {
+    IN_STOCK, LIMITED_STOCK, OUT_OF_STOCK
+}
+
+@Parcelize
+data class CartItem(
+    val id: String = "",
+    val medicine: Medicine = Medicine(),
+    val quantity: Int = 1,
+    val storeId: String = ""
+) : Parcelable
+
+@Parcelize
+data class Order(
+    val id: String = "",
+    val orderNumber: String = "",
+    val items: List<CartItem> = emptyList(),
+    val store: MedicalStore = MedicalStore(),
+    val status: OrderStatus = OrderStatus.PLACED,
+    val deliveryMethod: DeliveryMethod = DeliveryMethod.HOME_DELIVERY,
+    val deliveryAddress: Address? = null,
+    val deliveryInstructions: String? = null,
+    val preferredDeliveryTime: String? = null,
+    val subtotal: Double = 0.0,
+    val discount: Double = 0.0,
+    val gst: Double = 0.0,
+    val deliveryCharges: Double = 0.0,
+    val platformCharges: Double = 0.0,
+    val couponDiscount: Double = 0.0,
+    val totalAmount: Double = 0.0,
+    val paymentMethod: String? = null,
+    val paymentStatus: PaymentStatus = PaymentStatus.PENDING,
+    val estimateStatus: EstimateStatus = EstimateStatus.PENDING,
+    val originalEstimate: Double = 0.0,
+    val revisedEstimate: Double? = null,
+    val storeNotes: String? = null,
+    val createdAt: Long = System.currentTimeMillis(),
+    val updatedAt: Long = System.currentTimeMillis(),
+    val prescriptionUrl: String? = null
+) : Parcelable
+
+enum class OrderStatus {
+    PLACED, STORE_REVIEW, APPROVED, PREPARING, READY_FOR_PICKUP,
+    OUT_FOR_DELIVERY, DELIVERED, COMPLETED, CANCELLED, REJECTED
+}
+
+enum class DeliveryMethod {
+    HOME_DELIVERY, STORE_PICKUP
+}
+
+enum class PaymentStatus {
+    PENDING, COMPLETED, FAILED, REFUNDED
+}
+
+enum class EstimateStatus {
+    PENDING, APPROVED, MODIFIED, REJECTED
+}
+
+data class Notification(
+    val id: String = "",
+    val title: String = "",
+    val message: String = "",
+    val type: NotificationType = NotificationType.GENERAL,
+    val timestamp: Long = System.currentTimeMillis(),
+    val isRead: Boolean = false,
+    val orderId: String? = null
+)
+
+enum class NotificationType {
+    ORDER_UPDATE, OFFER, REMINDER, GENERAL
+}
+
+data class Review(
+    val id: String = "",
+    val userName: String = "",
+    val userImage: String? = null,
+    val rating: Float = 0f,
+    val comment: String = "",
+    val timestamp: Long = System.currentTimeMillis()
+)
+```
+
+```kotlin
+// MainActivity.kt
+package com.citypharma.app
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.outlined.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavDestination.Companion.hierarchy
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.compose.*
+import com.citypharma.app.navigation.BottomNavItem
+import com.citypharma.app.navigation.Screen
+import com.citypharma.app.ui.screens.*
+import com.citypharma.app.ui.theme.CityPharmaTheme
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent {
+            CityPharmaTheme(dynamicColor = false) {
+                CityPharmaApp()
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun CityPharmaApp() {
+    val navController = rememberNavController()
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentDestination = navBackStackEntry?.destination
+
+    val bottomNavItems = listOf(
+        BottomNavItem.Home,
+        BottomNavItem.Search,
+        BottomNavItem.Cart,
+        BottomNavItem.Orders,
+        BottomNavItem.Profile
+    )
+
+    val showBottomBar = currentDestination?.route in bottomNavItems.map { it.route }
+
+    Scaffold(
+        bottomBar = {
+            if (showBottomBar) {
+                NavigationBar(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    tonalElevation = 8.dp
+                ) {
+                    bottomNavItems.forEach { item ->
+                        val selected = currentDestination?.hierarchy?.any { it.route == item.route } == true
+                        NavigationBarItem(
+                            icon = {
+                                BadgedBox(
+                                    badge = {
+                                        if (item.route == "cart") {
+                                            Badge { Text("3") }
+                                        }
+                                    }
+                                ) {
+                                    Icon(
+                                        imageVector = when (item.route) {
+                                            "home" -> if (selected) Icons.Filled.Home else Icons.Outlined.Home
+                                            "search" -> if (selected) Icons.Filled.Search else Icons.Outlined.Search
+                                            "cart" -> if (selected) Icons.Filled.ShoppingCart else Icons.Outlined.ShoppingCart
+                                            "order_history" -> if (selected) Icons.Filled.Receipt else Icons.Outlined.Receipt
+                                            "profile" -> if (selected) Icons.Filled.Person else Icons.Outlined.Person
+                                            else -> Icons.Filled.Home
+                                        },
+                                        contentDescription = item.title
+                                    )
+                                }
+                            },
+                            label = {
+                                Text(
+                                    text = item.title,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
+                                )
+                            },
+                            selected = selected,
+                            onClick = {
+                                navController.navigate(item.route) {
+                                    popUpTo(navController.graph.findStartDestination().id) {
+                                        saveState = true
+                                    }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
+                            },
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = MaterialTheme.colorScheme.primary,
+                                selectedTextColor = MaterialTheme.colorScheme.primary,
+                                indicatorColor = MaterialTheme.colorScheme.primaryContainer
+                            )
+                        )
+                    }
+                }
+            }
+        }
+    ) { paddingValues ->
+        NavHost(
+            navController = navController,
+            startDestination = Screen.Splash.route,
+            modifier = Modifier.padding(paddingValues)
+        ) {
+            composable(Screen.Splash.route) { SplashScreen(navController) }
+            composable(Screen.Login.route) { LoginScreen(navController) }
+            composable(Screen.Register.route) { RegisterScreen(navController) }
+            composable(Screen.Home.route) { HomeScreen(navController) }
+            composable(Screen.NearbyStores.route) { NearbyStoresScreen(navController) }
+            composable(Screen.Search.route) { SearchScreen(navController) }
+            composable(Screen.Cart.route) { CartScreen(navController) }
+            composable(Screen.Checkout.route) { CheckoutScreen(navController) }
+            composable(Screen.OrderHistory.route) { OrderHistoryScreen(navController) }
+            composable(Screen.Profile.route) { ProfileScreen(navController) }
+            composable(Screen.Settings.route) { SettingsScreen(navController) }
+            composable(Screen.Notifications.route) { NotificationsScreen(navController) }
+            composable(Screen.Wishlist.route) { WishlistScreen(navController) }
+            composable(
+                Screen.MedicineDetails.route,
+                arguments = listOf(navArgument("medicineId") { type = NavType.StringType })
+            ) { MedicineDetailsScreen(navController) }
+            composable(
+                Screen.EstimateApproval.route,
+                arguments = listOf(navArgument("orderId") { type = NavType.StringType })
+            ) { EstimateApprovalScreen(navController) }
+            composable(
+                Screen.Payment.route,
+                arguments = listOf(navArgument("orderId") { type = NavType.StringType })
+            ) { PaymentScreen(navController) }
+            composable(
+                Screen.OrderTracking.route,
+                arguments = listOf(navArgument("orderId") { type = NavType.StringType })
+            ) { OrderTrackingScreen(navController) }
+            composable(
+                Screen.Invoice.route,
+                arguments = listOf(navArgument("orderId") { type = NavType.StringType })
+            ) { InvoiceScreen(navController) }
+        }
+    }
+}
+```
+
+```kotlin
+// Screen 1: SplashScreen.kt
+package com.citypharma.app.ui.screens
+
+import androidx.compose.animation.*
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
+import com.citypharma.app.navigation.Screen
+import com.citypharma.app.ui.theme.CityPharmaColors
+import kotlinx.coroutines.delay
+
+@Composable
+fun SplashScreen(navController: NavController) {
+    var startAnimation by remember { mutableStateOf(false) }
+    val alphaAnim = animateFloatAsState(
+        targetValue = if (startAnimation) 1f else 0f,
+        animationSpec = tween(durationMillis = 1500)
+    )
+    val scaleAnim = animateFloatAsState(
+        targetValue = if (startAnimation) 1f else 0.5f,
+        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy)
+    )
+
+    LaunchedEffect(key1 = true) {
+        startAnimation = true
+        delay(2500)
+        navController.navigate(Screen.Login.route) {
+            popUpTo(Screen.Splash.route) { inclusive = true }
+        }
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(
+                        CityPharmaColors.PrimaryBlue,
+                        CityPharmaColors.PrimaryBlueDark
+                    )
+                )
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier
+                .alpha(alphaAnim.value)
+                .scale(scaleAnim.value)
+        ) {
+            // Logo Icon
+            Surface(
+                modifier = Modifier.size(120.dp),
+                shape = MaterialTheme.shapes.extraLarge,
+                color = CityPharmaColors.White.copy(alpha = 0.15f)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Surface(
+                        modifier = Modifier.size(80.dp),
+                        shape = MaterialTheme.shapes.large,
+                        color = CityPharmaColors.White
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text(
+                                text = "💊",
+                                fontSize = 40.sp
+                            )
+                        }
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            Text(
+                text = "City Pharma",
+                style = MaterialTheme.typography.displayMedium,
+                color = CityPharmaColors.White,
+                fontWeight = FontWeight.Bold
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Text(
+                text = "Your Health, Our Priority",
+                style = MaterialTheme.typography.titleMedium,
+                color = CityPharmaColors.White.copy(alpha = 0.8f),
+                textAlign = TextAlign.Center
+            )
+
+            Spacer(modifier = Modifier.height(48.dp))
+
+            CircularProgressIndicator(
+                modifier = Modifier.size(32.dp),
+                color = CityPharmaColors.White,
+                strokeWidth = 3.dp
+            )
+        }
+
+        // Bottom tagline
+        Text(
+            text = "Medicines delivered to your doorstep",
+            style = MaterialTheme.typography.bodySmall,
+            color = CityPharmaColors.White.copy(alpha = 0.6f),
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 48.dp)
+                .alpha(alphaAnim.value)
+        )
+    }
+}
+```
+
+```kotlin
+// Screen 2: LoginScreen.kt & RegisterScreen.kt
+package com.citypharma.app.ui.screens
+
+import androidx.compose.animation.*
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.outlined.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
+import com.citypharma.app.navigation.Screen
+import com.citypharma.app.ui.theme.CityPharmaColors
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun LoginScreen(navController: NavController) {
+    var phone by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    var passwordVisible by remember { mutableStateOf(false) }
+    var isOtpLogin by remember { mutableStateOf(false) }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .verticalScroll(rememberScrollState())
+    ) {
+        // Header with gradient
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(220.dp)
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(
+                            CityPharmaColors.PrimaryBlue,
+                            CityPharmaColors.PrimaryBlueDark
+                        )
+                    )
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Surface(
+                    modifier = Modifier.size(72.dp),
+                    shape = RoundedCornerShape(20.dp),
+                    color = CityPharmaColors.White
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text("💊", fontSize = 36.sp)
+                    }
+                }
+                Spacer(modifier = Modifier.height(16.dp))
+                Text(
+                    "Welcome Back!",
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = Color.White
+                )
+                Text(
+                    "Sign in to continue",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Color.White.copy(alpha = 0.8f)
+                )
+            }
+        }
+
+        // Login Form
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            // Toggle Login Method
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .padding(4.dp)
+            ) {
+                FilterChip(
+                    selected = !isOtpLogin,
+                    onClick = { isOtpLogin = false },
+                    label = { Text("Password") },
+                    modifier = Modifier.weight(1f),
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = MaterialTheme.colorScheme.primary,
+                        selectedLabelColor = Color.White
+                    )
+                )
+                FilterChip(
+                    selected = isOtpLogin,
+                    onClick = { isOtpLogin = true },
+                    label = { Text("OTP") },
+                    modifier = Modifier.weight(1f),
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = MaterialTheme.colorScheme.primary,
+                        selectedLabelColor = Color.White
+                    )
+                )
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            // Phone Number
+            OutlinedTextField(
+                value = phone,
+                onValueChange = { if (it.length <= 10) phone = it },
+                label = { Text("Mobile Number") },
+                placeholder = { Text("Enter 10-digit mobile number") },
+                leadingIcon = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Text("+91", style = MaterialTheme.typography.bodyMedium)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Divider(
+                            modifier = Modifier
+                                .height(24.dp)
+                                .width(1.dp)
+                        )
+                    }
+                },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true
+            )
+
+            // Password (only for password login)
+            AnimatedVisibility(visible = !isOtpLogin) {
+                OutlinedTextField(
+                    value = password,
+                    onValueChange = { password = it },
+                    label = { Text("Password") },
+                    placeholder = { Text("Enter your password") },
+                    leadingIcon = {
+                        Icon(Icons.Outlined.Lock, contentDescription = null)
+                    },
+                    trailingIcon = {
+                        IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                            Icon(
+                                if (passwordVisible) Icons.Filled.VisibilityOff
+                                else Icons.Filled.Visibility,
+                                contentDescription = "Toggle password"
+                            )
+                        }
+                    },
+                    visualTransformation = if (passwordVisible) VisualTransformation.None
+                    else PasswordVisualTransformation(),
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
+                )
+            }
+
+            // Forgot Password
+            AnimatedVisibility(visible = !isOtpLogin) {
+                TextButton(
+                    onClick = { /* Navigate to forgot password */ },
+                    modifier = Modifier.align(Alignment.End)
+                ) {
+                    Text("Forgot Password?")
+                }
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            // Login Button
+            Button(
+                onClick = {
+                    navController.navigate(Screen.Home.route) {
+                        popUpTo(Screen.Login.route) { inclusive = true }
+                    }
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp),
+                shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = CityPharmaColors.PrimaryBlue
+                )
+            ) {
+                Text(
+                    if (isOtpLogin) "Send OTP" else "Sign In",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+
+            // Divider
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                HorizontalDivider(modifier = Modifier.weight(1f))
+                Text(
+                    "  or  ",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                HorizontalDivider(modifier = Modifier.weight(1f))
+            }
+
+            // Guest Browse
+            OutlinedButton(
+                onClick = {
+                    navController.navigate(Screen.Home.route) {
+                        popUpTo(Screen.Login.route) { inclusive = true }
+                    }
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(52.dp),
+                shape = RoundedCornerShape(16.dp)
+            ) {
+                Icon(Icons.Outlined.Person, contentDescription = null)
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("Browse as Guest")
+            }
+
+            // Register
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    "Don't have an account? ",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                TextButton(onClick = { navController.navigate(Screen.Register.route) }) {
+                    Text(
+                        "Sign Up",
+                        fontWeight = FontWeight.Bold,
+                        color = CityPharmaColors.PrimaryBlue
+                    )
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun RegisterScreen(navController: NavController) {
+    var name by remember { mutableStateOf("") }
+    var phone by remember { mutableStateOf("") }
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    var confirmPassword by remember { mutableStateOf("") }
+    var passwordVisible by remember { mutableStateOf(false) }
+    var agreeTerms by remember { mutableStateOf(false) }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {},
+                navigationIcon = {
+                    IconButton(onClick = { navController.popBackStack() }) {
+                        Icon(Icons.Default.ArrowBack, contentDescription = "Back")
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color.Transparent
+                )
+            )
+        }
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+                .padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Text(
+                "Create Account",
+                style = MaterialTheme.typography.displaySmall,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                "Fill in your details to get started",
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it },
+                label = { Text("Full Name") },
+                leadingIcon = { Icon(Icons.Outlined.Person, null) },
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true
+            )
+
+            OutlinedTextField(
+                value = phone,
+                onValueChange = { if (it.length <= 10) phone = it },
+                label = { Text("Mobile Number") },
+                leadingIcon = { Icon(Icons.Outlined.Phone, null) },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true
+            )
+
+            OutlinedTextField(
+                value = email,
+                onValueChange = { email = it },
+                label = { Text("Email (Optional)") },
+                leadingIcon = { Icon(Icons.Outlined.Email, null) },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true
+            )
+
+            OutlinedTextField(
+                value = password,
+                onValueChange = { password = it },
+                label = { Text("Password") },
+                leadingIcon = { Icon(Icons.Outlined.Lock, null) },
+                trailingIcon = {
+                    IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                        Icon(
+                            if (passwordVisible) Icons.Filled.VisibilityOff
+                            else Icons.Filled.Visibility, null
+                        )
+                    }
+                },
+                visualTransformation = if (passwordVisible) VisualTransformation.None
+                else PasswordVisualTransformation(),
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true
+            )
+
+            OutlinedTextField(
+                value = confirmPassword,
+                onValueChange = { confirmPassword = it },
+                label = { Text("Confirm Password") },
+                leadingIcon = { Icon(Icons.Outlined.Lock, null) },
+                visualTransformation = PasswordVisualTransformation(),
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true
+            )
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Checkbox(
+                    checked = agreeTerms,
+                    onCheckedChange = { agreeTerms = it }
+                )
+                Text(
+                    "I agree to the Terms of Service and Privacy Policy",
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(start = 4.dp)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Button(
+                onClick = {
+                    navController.navigate(Screen.Home.route) {
+                        popUpTo(Screen.Register.route) { inclusive = true }
+                    }
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp),
+                shape = RoundedCornerShape(16.dp),
+                enabled = agreeTerms && name.isNotBlank() && phone.length == 10
+            ) {
+                Text("Create Account", style = MaterialTheme.typography.titleMedium)
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("Already have an account? ", style = MaterialTheme.typography.bodyMedium)
+                TextButton(onClick = { navController.popBackStack() }) {
+                    Text("Sign In", fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+    }
+}
+```
+
+```kotlin
+// Screen 3: HomeScreen.kt
+package com.citypharma.app.ui.screens
+
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.outlined.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
+import com.citypharma.app.data.models.*
+import com.citypharma.app.navigation.Screen
+import com.citypharma.app.ui.theme.CityPharmaColors
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun HomeScreen(navController: NavController) {
+    val scrollState = rememberScrollState()
+
+    Scaffold(
+        floatingActionButton = {
+            FloatingActionButton(
+                onClick = { navController.navigate(Screen.Search.route) },
+                containerColor = CityPharmaColors.PrimaryBlue,
+                contentColor = Color.White,
+                shape = CircleShape
+            ) {
+                Icon(Icons.Default.Search, contentDescription = "Quick Search")
+            }
+        }
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .verticalScroll(scrollState)
+        ) {
+            // Top Header
+            HomeHeader(navController)
+
+            // Search Bar (Sticky-like)
+            HomeSearchBar(navController)
+
+            // Quick Actions
+            QuickActionsSection(navController)
+
+            // Promotional Banner
+            PromotionalBanner()
+
+            // Categories
+            CategoriesSection()
+
+            // Nearby Stores
+            NearbyStoresSection(navController)
+
+            // Popular Medicines
+            PopularMedicinesSection(navController)
+
+            // Offers Section
+            OffersSection()
+
+            Spacer(modifier = Modifier.height(16.dp))
+        }
+    }
+}
+
+@Composable
+private fun HomeHeader(navController: NavController) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp, vertical = 16.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    Icons.Filled.LocationOn,
+                    contentDescription = null,
+                    tint = CityPharmaColors.PrimaryBlue,
+                    modifier = Modifier.size(20.dp)
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(
+                    "Delivering to",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Icon(
+                    Icons.Default.KeyboardArrowDown,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp)
+                )
+            }
+            Text(
+                "Koregaon Park, Pune",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold
+            )
+        }
+
+        Row {
+            IconButton(onClick = { navController.navigate(Screen.Notifications.route) }) {
+                BadgedBox(badge = { Badge { Text("2") } }) {
+                    Icon(Icons.Outlined.Notifications, contentDescription = "Notifications")
+                }
+            }
+            IconButton(onClick = { navController.navigate(Screen.Wishlist.route) }) {
+                Icon(Icons.Outlined.FavoriteBorder, contentDescription = "Wishlist")
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun HomeSearchBar(navController: NavController) {
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp, vertical = 8.dp),
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        onClick = { navController.navigate(Screen.Search.route) }
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                Icons.Default.Search,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(modifier = Modifier.width(12.dp))
+            Text(
+                "Search medicines, health products...",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(modifier = Modifier.weight(1f))
+            Icon(
+                Icons.Default.Mic,
+                contentDescription = "Voice search",
+                tint = CityPharmaColors.PrimaryBlue
+            )
+        }
+    }
+}
+
+@Composable
+private fun QuickActionsSection(navController: NavController) {
+    val actions = listOf(
+        QuickAction("Upload\nPrescription", Icons.Outlined.CameraAlt, CityPharmaColors.PrimaryBlue),
+        QuickAction("Nearby\nStores", Icons.Outlined.Store, CityPharmaColors.SecondaryGreen),
+        QuickAction("Order\nAgain", Icons.Outlined.Replay, CityPharmaColors.AccentOrange),
+        QuickAction("Health\nOffers", Icons.Outlined.LocalOffer, CityPharmaColors.AccentPurple)
+    )
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp, vertical = 16.dp),
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        actions.forEach { action ->
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.clickable {
+                    when (action.label) {
+                        "Nearby\nStores" -> navController.navigate(Screen.NearbyStores.route)
+                    }
+                }
+            ) {
+                Surface(
+                    modifier = Modifier.size(60.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    color = action.color.copy(alpha = 0.1f)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            action.icon,
+                            contentDescription = action.label,
+                            tint = action.color,
+                            modifier = Modifier.size(28.dp)
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    action.label,
+                    style = MaterialTheme.typography.labelSmall,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    lineHeight = 14.sp
+                )
+            }
+        }
+    }
+}
+
+data class QuickAction(val label: String, val icon: ImageVector, val color: Color)
+
+@Composable
+private fun PromotionalBanner() {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp, vertical = 8.dp)
+            .height(150.dp),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = Color.Transparent
+        )
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.horizontalGradient(
+                        colors = listOf(
+                            CityPharmaColors.PrimaryBlue,
+                            CityPharmaColors.AccentTeal
+                        )
+                    )
+                )
+                .padding(20.dp)
+        ) {
+            Column(
+                modifier = Modifier.align(Alignment.CenterStart)
+            ) {
+                Text(
+                    "Flat 25% OFF",
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = Color.White,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    "On first order",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = Color.White.copy(alpha = 0.9f)
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = Color.White
+                ) {
+                    Text(
+                        "Use Code: FIRST25",
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = CityPharmaColors.PrimaryBlue,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+            Text(
+                "💊",
+                fontSize = 64.sp,
+                modifier = Modifier.align(Alignment.CenterEnd)
+            )
+        }
+    }
+}
+
+@Composable
+private fun CategoriesSection() {
+    Column(modifier = Modifier.padding(vertical = 16.dp)) {
+        SectionHeader(title = "Browse Categories")
+
+        val categories = listOf(
+            "Tablets" to "💊", "Syrups" to "🧴", "Injections" to "💉",
+            "Vitamins" to "🍊", "Skin Care" to "🧴", "Baby Care" to "👶",
+            "Ayurvedic" to "🌿", "More" to "➕"
+        )
+
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = 20.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            items(categories) { (name, emoji) ->
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Surface(
+                        modifier = Modifier.size(64.dp),
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text(emoji, fontSize = 28.sp)
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        name,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun NearbyStoresSection(navController: NavController) {
+    Column(modifier = Modifier.padding(vertical = 8.dp)) {
+        SectionHeader(
+            title = "Nearby Medical Stores",
+            actionText = "View All",
+            onAction = { navController.navigate(Screen.NearbyStores.route) }
+        )
+
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = 20.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            items(5) { index ->
+                NearbyStoreCard(
+                    store = MedicalStore(
+                        id = "$index",
+                        name = listOf("Apollo Pharmacy", "MedPlus", "Wellness Forever", "Noble Chemist", "City Medical")[index],
+                        address = "Koregaon Park, Pune",
+                        rating = listOf(4.5f, 4.2f, 4.8f, 4.0f, 4.3f)[index],
+                        distance = listOf(0.5f, 0.8f, 1.2f, 1.5f, 2.0f)[index],
+                        isOpen = index != 3,
+                        estimatedDeliveryTime = "${20 + index * 10} min"
+                    )
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun NearbyStoreCard(store: MedicalStore) {
+    Card(
+        modifier = Modifier.width(200.dp),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    ) {
+        Column(modifier = Modifier.padding(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Surface(
+                    modifier = Modifier.size(44.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    color = CityPharmaColors.SecondaryGreenContainer
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            Icons.Outlined.Store,
+                            contentDescription = null,
+                            tint = CityPharmaColors.SecondaryGreen
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.width(8.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        store.name,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        "${store.distance} km away",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        Icons.Filled.Star,
+                        contentDescription = null,
+                        tint = CityPharmaColors.AccentOrange,
+                        modifier = Modifier.size(14.dp)
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        "${store.rating}",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+
+                Surface(
+                    shape = RoundedCornerShape(6.dp),
+                    color = if (store.isOpen) CityPharmaColors.SecondaryGreenContainer
+                    else CityPharmaColors.Error.copy(alpha = 0.1f)
+                ) {
+                    Text(
+                        if (store.isOpen) "Open" else "Closed",
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (store.isOpen) CityPharmaColors.SecondaryGreen
+                        else CityPharmaColors.Error
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    Icons.Outlined.Schedule,
+                    contentDescription = null,
+                    modifier = Modifier.size(14.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(
+                    store.estimatedDeliveryTime,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PopularMedicinesSection(navController: NavController) {
+    Column(modifier = Modifier.padding(vertical = 8.dp)) {
+        SectionHeader(title = "Popular Medicines", actionText = "See All")
+
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = 20.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            items(6) { index ->
+                MedicineCard(
+                    medicine = Medicine(
+                        id = "$index",
+                        name = listOf("Dolo 650mg", "Crocin Advance", "Azithral 500", "Pan 40mg", "Shelcal 500", "Ecosprin 75")[index],
+                        genericName = listOf("Paracetamol", "Paracetamol", "Azithromycin", "Pantoprazole", "Calcium", "Aspirin")[index],
+                        manufacturer = listOf("Micro Labs", "GSK", "Alembic", "Alkem", "Torrent", "USV")[index],
+                        mrp = listOf(30.0, 25.0, 98.0, 65.0, 120.0, 35.0)[index],
+                        discountedPrice = listOf(26.0, 22.0, 85.0, 55.0, 99.0, 30.0)[index],
+                        discountPercentage = listOf(13, 12, 13, 15, 18, 14)[index],
+                        prescriptionRequired = index > 1,
+                        stockStatus = if (index == 4) StockStatus.LIMITED_STOCK else StockStatus.IN_STOCK,
+                        packSize = listOf("15 tablets", "20 tablets", "6 tablets", "15 tablets", "30 tablets", "30 tablets")[index]
+                    ),
+                    onClick = { navController.navigate("medicine_details/$index") }
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MedicineCard(
+    medicine: Medicine,
+    onClick: () -> Unit = {},
+    modifier: Modifier = Modifier
+) {
+    Card(
+        modifier = modifier.width(165.dp),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        onClick = onClick
+    ) {
+        Column(modifier = Modifier.padding(12.dp)) {
+            // Image placeholder + badges
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(80.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                contentAlignment = Alignment.Center
+            ) {
+                Text("💊", fontSize = 32.sp)
+
+                // Discount badge
+                if (medicine.discountPercentage > 0) {
+                    Surface(
+                        modifier = Modifier
+                            .align(Alignment.TopStart)
+                            .padding(4.dp),
+                        shape = RoundedCornerShape(6.dp),
+                        color = CityPharmaColors.SecondaryGreen
+                    ) {
+                        Text(
+                            "${medicine.discountPercentage}% OFF",
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+
+                // Prescription badge
+                if (medicine.prescriptionRequired) {
+                    Surface(
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(4.dp),
+                        shape = RoundedCornerShape(6.dp),
+                        color = CityPharmaColors.AccentOrange.copy(alpha = 0.1f)
+                    ) {
+                        Text(
+                            "Rx",
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = CityPharmaColors.AccentOrange,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+
+                // Wishlist
+                IconButton(
+                    onClick = { /* toggle wishlist */ },
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .size(28.dp)
+                ) {
+                    Icon(
+                        Icons.Outlined.FavoriteBorder,
+                        contentDescription = "Wishlist",
+                        modifier = Modifier.size(16.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Text(
+                medicine.name,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+
+            Text(
+                medicine.manufacturer,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1
+            )
+
+            Text(
+                medicine.packSize,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            // Price
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    "₹${medicine.discountedPrice?.toInt() ?: medicine.mrp.toInt()}",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = CityPharmaColors.PrimaryBlue
+                )
+                if (medicine.discountedPrice != null) {
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        "₹${medicine.mrp.toInt()}",
+                        style = MaterialTheme.typography.bodySmall,
+                        textDecoration = TextDecoration.LineThrough,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            // Stock status
+            StockStatusChip(medicine.stockStatus)
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            // Add to cart
+            Button(
+                onClick = { /* Add to cart */ },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(36.dp),
+                shape = RoundedCornerShape(10.dp),
+                contentPadding = PaddingValues(0.dp),
+                enabled = medicine.stockStatus != StockStatus.OUT_OF_STOCK
+            ) {
+                Icon(
+                    Icons.Default.Add,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp)
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Text("Add", style = MaterialTheme.typography.labelMedium)
+            }
+        }
+    }
+}
+
+@Composable
+fun StockStatusChip(status: StockStatus) {
+    val (text, color) = when (status) {
+        StockStatus.IN_STOCK -> "In Stock" to CityPharmaColors.SecondaryGreen
+        StockStatus.LIMITED_STOCK -> "Limited Stock" to CityPharmaColors.AccentOrange
+        StockStatus.OUT_OF_STOCK -> "Out of Stock" to CityPharmaColors.Error
+    }
+
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            modifier = Modifier
+                .size(6.dp)
+                .clip(CircleShape)
+                .background(color)
+        )
+        Spacer(modifier = Modifier.width(4.dp))
+        Text(
+            text,
+            style = MaterialTheme.typography.labelSmall,
+            color = color
+        )
+    }
+}
+
+@Composable
+private fun OffersSection() {
+    Column(modifier = Modifier.padding(vertical = 8.dp)) {
+        SectionHeader(title = "Today's Offers")
+
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = 20.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            items(3) { index ->
+                Card(
+                    modifier = Modifier
+                        .width(280.dp)
+                        .height(100.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = listOf(
+                            CityPharmaColors.PrimaryBlueContainer,
+                            CityPharmaColors.SecondaryGreenContainer,
+                            Color(0xFFFFF3E0)
+                        )[index]
+                    )
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                listOf("Free Delivery", "20% Off Vitamins", "Buy 2 Get 1")[index],
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                listOf("On orders above ₹499", "This weekend only", "On selected brands")[index],
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Text(
+                            listOf("🚚", "💊", "🎁")[index],
+                            fontSize = 36.sp
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun SectionHeader(
+    title: String,
+    actionText: String? = null,
+    onAction: () -> Unit = {}
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            title,
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold
+        )
+        if (actionText != null) {
+            TextButton(onClick = onAction) {
+                Text(actionText, color = CityPharmaColors.PrimaryBlue)
+                Icon(
+                    Icons.Default.ChevronRight,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                    tint = CityPharmaColors.PrimaryBlue
+                )
+            }
+        }
+    }
+}
+```
+
+```kotlin
+// Screen 4: NearbyStoresScreen.kt
+package com.citypharma.app.ui.screens
+
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.outlined.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
+import com.citypharma.app.data.models.MedicalStore
+import com.citypharma.app.ui.theme.CityPharmaColors
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun NearbyStoresScreen(navController: NavController) {
+    var selectedView by remember { mutableStateOf(0) } // 0=List, 1=Map
+    var showFilters by remember { mutableStateOf(false) }
+
+    val stores = remember {
+        listOf(
+            MedicalStore("1", "Apollo Pharmacy", "Shop 5, Lane 7, Koregaon Park", "9876543210", rating = 4.5f, distance = 0.5f, isOpen = true, hasHomeDelivery = true, estimatedDeliveryTime = "25-35 min"),
+            MedicalStore("2", "MedPlus Pharmacy", "Main Road, Kalyani Nagar", "9876543211", rating = 4.2f, distance = 0.8f, isOpen = true, hasHomeDelivery = true, estimatedDeliveryTime = "30-40 min"),
+            MedicalStore("3", "Wellness Forever", "Baner Road, Baner", "9876543212", rating = 4.8f, distance = 1.2f, isOpen = true, hasHomeDelivery = true, estimatedDeliveryTime = "35-45 min"),
+            MedicalStore("4", "Noble Chemist", "FC Road, Deccan", "9876543213", rating = 4.0f, distance = 1.5f, isOpen = false, hasHomeDelivery = true, estimatedDeliveryTime = "40-50 min"),
+            MedicalStore("5", "City Medical Store", "JM Road, Shivajinagar", "9876543214", rating = 4.3f, distance = 2.0f, isOpen = true, hasHomeDelivery = false, estimatedDeliveryTime = "45-55 min"),
+        )
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Nearby Stores", fontWeight = FontWeight.SemiBold) },
+                navigationIcon = {
+                    IconButton(onClick = { navController.popBackStack() }) {
+                        Icon(Icons.Default.ArrowBack, "Back")
+                    }
+                },
+                actions = {
+                    IconButton(onClick = { showFilters = true }) {
+                        Icon(Icons.Outlined.FilterList, "Filters")
+                    }
+                }
+            )
+        }
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+        ) {
+            // View Toggle
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                FilterChip(
+                    selected = selectedView == 0,
+                    onClick = { selectedView = 0 },
+                    label = { Text("List View") },
+                    leadingIcon = {
+                        Icon(Icons.Default.ViewList, null, modifier = Modifier.size(18.dp))
+                    }
+                )
+                FilterChip(
+                    selected = selectedView == 1,
+                    onClick = { selectedView = 1 },
+                    label = { Text("Map View") },
+                    leadingIcon = {
+                        Icon(Icons.Default.Map, null, modifier = Modifier.size(18.dp))
+                    }
+                )
+            }
+
+            // Filter Chips
+            LazyRow(
+                contentPadding = PaddingValues(horizontal = 20.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(vertical = 8.dp)
+            ) {
+                item {
+                    FilterChip(
+                        selected = true,
+                        onClick = {},
+                        label = { Text("Open Now") },
+                        leadingIcon = { Icon(Icons.Default.Check, null, Modifier.size(16.dp)) }
+                    )
+                }
+                item { FilterChip(selected = false, onClick = {}, label = { Text("Home Delivery") }) }
+                item { FilterChip(selected = false, onClick = {}, label = { Text("Top Rated") }) }
+                item { FilterChip(selected = false, onClick = {}, label = { Text("Nearest") }) }
+            }
+
+            if (selectedView == 0) {
+                // List View
+                LazyColumn(
+                    contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    items(stores) { store ->
+                        StoreListItem(store = store)
+                    }
+                }
+            } else {
+                // Map View Placeholder
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(20.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(MaterialTheme.colorScheme.surfaceVariant),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Icon(
+                            Icons.Default.Map,
+                            contentDescription = null,
+                            modifier = Modifier.size(64.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text("Map View", style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            "Showing ${stores.size} stores nearby",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun StoreListItem(store: MedicalStore) {
+    Card(
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(2.dp)
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(verticalAlignment = Alignment.Top) {
+                Surface(
+                    modifier = Modifier.size(56.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    color = CityPharmaColors.PrimaryBlueContainer
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            Icons.Outlined.Store,
+                            contentDescription = null,
+                            tint = CityPharmaColors.PrimaryBlue,
+                            modifier = Modifier.size(28.dp)
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.width(12.dp))
+
+                Column(modifier = Modifier.weight(1f)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            store.name,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        IconButton(
+                            onClick = { /* toggle favorite */ },
+                            modifier = Modifier.size(24.dp)
+                        ) {
+                            Icon(
+                                Icons.Outlined.FavoriteBorder,
+                                contentDescription = "Favorite",
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                    }
+
+                    Text(
+                        store.address,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        // Rating
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                Icons.Filled.Star,
+                                null,
+                                tint = CityPharmaColors.AccentOrange,
+                                modifier = Modifier.size(14.dp)
+                            )
+                            Spacer(modifier = Modifier.width(2.dp))
+                            Text("${store.rating}", style = MaterialTheme.typography.labelMedium)
+                        }
+
+                        // Distance
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                Icons.Outlined.LocationOn,
+                                null,
+                                modifier = Modifier.size(14.dp),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Text(
+                                "${store.distance} km",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+
+                        // Delivery time
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                Icons.Outlined.Schedule,
+                                null,
+                                modifier = Modifier.size(14.dp),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Text(
+                                store.estimatedDeliveryTime,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    // Open status
+                    Surface(
+                        shape = RoundedCornerShape(6.dp),
+                        color = if (store.isOpen) CityPharmaColors.SecondaryGreenContainer
+                        else CityPharmaColors.Error.copy(alpha = 0.1f)
+                    ) {
+                        Text(
+                            if (store.isOpen) "Open Now" else "Closed",
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (store.isOpen) CityPharmaColors.SecondaryGreen
+                            else CityPharmaColors.Error,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
+
+                    if (store.hasHomeDelivery) {
+                        Surface(
+                            shape = RoundedCornerShape(6.dp),
+                            color = CityPharmaColors.PrimaryBlueContainer
+                        ) {
+                            Text(
+                                "🚚 Delivery",
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = CityPharmaColors.PrimaryBlue,
+                                fontWeight = FontWeight.Medium
+                            )
+                        }
+                    }
+                }
+
+                Button(
+                    onClick = { /* Navigate to store */ },
+                    shape = RoundedCornerShape(10.dp),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+                ) {
+                    Text("Browse", style = MaterialTheme.typography.labelMedium)
+                }
+            }
+        }
+    }
+}
+```
+
+```kotlin
+// Screen 5: SearchScreen.kt (Search + Results)
+package com.citypharma.app.ui.screens
+
+import androidx.compose.animation.*
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.*
+import androidx.compose.foundation.lazy.grid.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.outlined.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
+import com.citypharma.app.data.models.*
+import com.citypharma.app.ui.theme.CityPharmaColors
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SearchScreen(navController: NavController) {
+    var searchQuery by remember { mutableStateOf("") }
+    var isSearching by remember { mutableStateOf(false) }
+    var selectedFilter by remember { mutableStateOf("All") }
+    val focusRequester = remember { FocusRequester() }
+
+    val filters = listOf("All", "Medicine Name", "Generic", "Brand", "Manufacturer")
+    val recentSearches = listOf("Dolo 650", "Paracetamol", "Crocin", "Vitamin D3")
+    val trendingSearches = listOf("Immunity Boosters", "Pain Relief", "Cough Syrup", "Antibiotics")
+
+    val searchResults = remember(searchQuery) {
+        if (searchQuery.length >= 2) {
+            listOf(
+                Medicine("1", "Dolo 650mg", "Paracetamol", "Paracetamol 650mg", "Micro Labs", "Analgesic", "Tablet", "650mg", "15 tablets", 30.0, 26.0, 13, prescriptionRequired = false),
+                Medicine("2", "Dolo 500mg", "Paracetamol", "Paracetamol 500mg", "Micro Labs", "Analgesic", "Tablet", "500mg", "15 tablets", 25.0, 22.0, 12, prescriptionRequired = false),
+                Medicine("3", "Dolopar 650mg", "Paracetamol", "Paracetamol 650mg", "Aristo", "Analgesic", "Tablet", "650mg", "10 tablets", 28.0, 24.0, 14, prescriptionRequired = false),
+            )
+        } else emptyList()
+    }
+
+    LaunchedEffect(Unit) {
+        focusRequester.requestFocus()
+    }
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        // Search Bar
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shadowElevation = 4.dp,
+            color = MaterialTheme.colorScheme.surface
+        ) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = { navController.popBackStack() }) {
+                        Icon(Icons.Default.ArrowBack, "Back")
+                    }
+
+                    OutlinedTextField(
+                        value = searchQuery,
+                        onValueChange = {
+                            searchQuery = it
+                            isSearching = it.isNotEmpty()
+                        },
+                        modifier = Modifier
+                            .weight(1f)
+                            .focusRequester(focusRequester),
+                        placeholder = { Text("Search medicines...") },
+                        leadingIcon = { Icon(Icons.Default.Search, null) },
+                        trailingIcon = {
+                            if (searchQuery.isNotEmpty()) {
+                                IconButton(onClick = { searchQuery = ""; isSearching = false }) {
+                                    Icon(Icons.Default.Clear, "Clear")
+                                }
+                            } else {
+                                IconButton(onClick = { /* Voice search */ }) {
+                                    Icon(Icons.Default.Mic, "Voice search",
+                                        tint = CityPharmaColors.PrimaryBlue)
+                                }
+                            }
+                        },
+                        shape = RoundedCornerShape(14.dp),
+                        singleLine = true
+                    )
+                }
+
+                // Filter chips
+                if (isSearching) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(filters) { filter ->
+                            FilterChip(
+                                selected = selectedFilter == filter,
+                                onClick = { selectedFilter = filter },
+                                label = { Text(filter, style = MaterialTheme.typography.labelSmall) }
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        if (!isSearching) {
+            // Recent & Trending
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(20.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                item {
+                    Text(
+                        "Recent Searches",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                }
+                items(recentSearches) { search ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                searchQuery = search
+                                isSearching = true
+                            }
+                            .padding(vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            Icons.Outlined.History,
+                            null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Text(search, style = MaterialTheme.typography.bodyMedium)
+                        Spacer(modifier = Modifier.weight(1f))
+                        Icon(
+                            Icons.Default.NorthWest,
+                            null,
+                            modifier = Modifier.size(16.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+
+                item { Spacer(modifier = Modifier.height(16.dp)) }
+
+                item {
+                    Text(
+                        "Trending Searches",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                }
+                items(trendingSearches) { search ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                searchQuery = search
+                                isSearching = true
+                            }
+                            .padding(vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            Icons.Outlined.TrendingUp,
+                            null,
+                            tint = CityPharmaColors.SecondaryGreen,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Text(search, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            }
+        } else {
+            // Search Results
+            if (searchResults.isEmpty() && searchQuery.length >= 2) {
+                // Empty state
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("🔍", fontSize = 48.sp)
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text(
+                            "No medicines found",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Medium
+                        )
+                        Text(
+                            "Try a different search term",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            } else {
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(2),
+                    contentPadding = PaddingValues(16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    items(searchResults.size) { index ->
+                        MedicineCard(
+                            medicine = searchResults[index],
+                            onClick = { navController.navigate("medicine_details/${searchResults[index].id}") }
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
+```kotlin
+// Screen 6: MedicineDetailsScreen.kt
+package com.citypharma.app.ui.screens
+
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.outlined.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
+import com.citypharma.app.data.models.*
+import com.citypharma.app.ui.theme.CityPharmaColors
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MedicineDetailsScreen(navController: NavController) {
+    var quantity by remember { mutableIntStateOf(1) }
+    var selectedTab by remember { mutableIntStateOf(0) }
+
+    val medicine = Medicine(
+        id = "1",
+        name = "Dolo 650mg Tablet",
+        genericName = "Paracetamol",
+        composition = "Paracetamol 650mg",
+        manufacturer = "Micro Labs Ltd",
+        category = "Analgesic / Antipyretic",
+        dosageForm = "Tablet",
+        strength = "650mg",
+        packSize = "15 Tablets per strip",
+        mrp = 30.0,
+        discountedPrice = 26.0,
+        discountPercentage = 13,
+        prescriptionRequired = false,
+        stockStatus = StockStatus.IN_STOCK,
+        description = "Dolo 650 is used to temporarily relieve mild to moderate pain and reduce fever.",
+        usage = "Take 1-2 tablets every 4-6 hours as needed. Do not exceed 4 tablets in 24 hours.",
+        sideEffects = "Nausea, vomiting, stomach pain, skin rashes (rare)",
+        precautions = "Not recommended for patients with liver disease. Avoid alcohol consumption.",
+        storageInstructions = "Store below 30°C. Protect from moisture and light.",
+        rating = 4.5f,
+        reviewCount = 1256
+    )
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {},
+                navigationIcon = {
+                    IconButton(onClick = { navController.popBackStack() }) {
+                        Icon(Icons.Default.ArrowBack, "Back")
+                    }
+                },
+                actions = {
+                    IconButton(onClick = { /* Share */ }) {
+                        Icon(Icons.Outlined.Share, "Share")
+                    }
+                    IconButton(onClick = { /* Wishlist */ }) {
+                        Icon(Icons.Outlined.FavoriteBorder, "Wishlist")
+                    }
+                }
+            )
+        },
+        bottomBar = {
+            // Bottom Purchase Bar
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shadowElevation = 8.dp,
+                color = MaterialTheme.colorScheme.surface
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                "₹${medicine.discountedPrice?.toInt()}",
+                                style = MaterialTheme.typography.headlineSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = CityPharmaColors.PrimaryBlue
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                "₹${medicine.mrp.toInt()}",
+                                style = MaterialTheme.typography.bodyMedium,
+                                textDecoration = TextDecoration.LineThrough,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Text(
+                            "Inclusive of all taxes",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+
+                    Button(
+                        onClick = { /* Add to cart */ },
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.height(50.dp),
+                        contentPadding = PaddingValues(horizontal = 32.dp)
+                    ) {
+                        Icon(Icons.Default.ShoppingCart, null, Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Add to Cart", fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            }
+        }
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+        ) {
+            // Medicine Image
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(200.dp)
+                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                contentAlignment = Alignment.Center
+            ) {
+                Text("💊", fontSize = 80.sp)
+
+                // Discount Badge
+                Surface(
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .padding(16.dp),
+                    shape = RoundedCornerShape(8.dp),
+                    color = CityPharmaColors.SecondaryGreen
+                ) {
+                    Text(
+                        "${medicine.discountPercentage}% OFF",
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = Color.White,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+
+                // Prescription Badge
+                if (medicine.prescriptionRequired) {
+                    Surface(
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(16.dp),
+                        shape = RoundedCornerShape(8.dp),
+                        color = CityPharmaColors.AccentOrange
+                    ) {
+                        Text(
+                            "Rx Required",
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+            }
+
+            Column(modifier = Modifier.padding(20.dp)) {
+                // Medicine Name & Details
+                Text(
+                    medicine.name,
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold
+                )
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                Text(
+                    "Generic: ${medicine.genericName}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = CityPharmaColors.PrimaryBlue
+                )
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                Text(
+                    "By ${medicine.manufacturer}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                // Rating
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    repeat(5) { index ->
+                        Icon(
+                            if (index < medicine.rating.toInt()) Icons.Filled.Star
+                            else Icons.Outlined.StarBorder,
+                            null,
+                            tint = CityPharmaColors.AccentOrange,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        "${medicine.rating} (${medicine.reviewCount} reviews)",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // Info chips
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    InfoChip("📦 ${medicine.packSize}")
+                    InfoChip("💊 ${medicine.dosageForm}")
+                    InfoChip("⚡ ${medicine.strength}")
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // Stock & Quantity
+                Card(
+                    shape = RoundedCornerShape(12.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant
+                    )
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        StockStatusChip(medicine.stockStatus)
+
+                        // Quantity Selector
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("Qty:", style = MaterialTheme.typography.bodyMedium)
+                            Spacer(modifier = Modifier.width(8.dp))
+                            IconButton(
+                                onClick = { if (quantity > 1) quantity-- },
+                                modifier = Modifier
+                                    .size(32.dp)
+                                    .clip(CircleShape)
+                                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f))
+                            ) {
+                                Icon(Icons.Default.Remove, null, Modifier.size(16.dp))
+                            }
+                            Text(
+                                "$quantity",
+                                modifier = Modifier.padding(horizontal = 12.dp),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                            IconButton(
+                                onClick = { quantity++ },
+                                modifier = Modifier
+                                    .size(32.dp)
+                                    .clip(CircleShape)
+                                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f))
+                            ) {
+                                Icon(Icons.Default.Add, null, Modifier.size(16.dp))
+                            }
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(20.dp))
+
+                // Tabs for details
+                val tabs = listOf("Description", "Usage", "Side Effects", "Reviews")
+                TabRow(
+                    selectedTabIndex = selectedTab,
+                    containerColor = Color.Transparent,
+                    indicator = { tabPositions ->
+                        TabRowDefaults.SecondaryIndicator(
+                            Modifier.tabIndicatorOffset(tabPositions[selectedTab]),
+                            color = CityPharmaColors.PrimaryBlue
+                        )
+                    }
+                ) {
+                    tabs.forEachIndexed { index, title ->
+                        Tab(
+                            selected = selectedTab == index,
+                            onClick = { selectedTab = index },
+                            text = {
+                                Text(
+                                    title,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = if (selectedTab == index) FontWeight.SemiBold
+                                    else FontWeight.Normal
+                                )
+                            }
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // Tab Content
+                when (selectedTab) {
+                    0 -> {
+                        DetailSection("Composition", medicine.composition)
+                        DetailSection("Category", medicine.category)
+                        DetailSection("Storage", medicine.storageInstructions)
+                        DetailSection("Precautions", medicine.precautions)
+                    }
+                    1 -> {
+                        Text(
+                            medicine.usage,
+                            style = MaterialTheme.typography.bodyMedium,
+                            lineHeight = 24.sp
+                        )
+                    }
+                    2 -> {
+                        Text(
+                            medicine.sideEffects,
+                            style = MaterialTheme.typography.bodyMedium,
+                            lineHeight = 24.sp
+                        )
+                    }
+                    3 -> {
+                        // Reviews section
+                        repeat(3) { index ->
+                            ReviewItem(
+                                Review(
+                                    userName = listOf("Rahul M.", "Priya S.", "Amit K.")[index],
+                                    rating = listOf(5f, 4f, 4.5f)[index],
+                                    comment = listOf(
+                                        "Works great for fever. Quick relief within 30 minutes.",
+                                        "Good medicine, affordable price.",
+                                        "Always keep this at home. Very effective."
+                                    )[index]
+                                )
+                            )
+                            if (index < 2) HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                // Similar Medicines
+                Text(
+                    "Similar Medicines",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    items(4) { index ->
+                        MedicineCard(
+                            medicine = Medicine(
+                                id = "${index + 10}",
+                                name = listOf("Crocin 650", "Calpol 650", "P-650", "Fepanil")[index],
+                                genericName = "Paracetamol",
+                                manufacturer = listOf("GSK", "GSK", "Cipla", "Torrent")[index],
+                                mrp = listOf(28.0, 25.0, 22.0, 20.0)[index],
+                                discountedPrice = listOf(24.0, 21.0, 19.0, 17.0)[index],
+                                discountPercentage = listOf(14, 16, 14, 15)[index],
+                                packSize = "15 tablets"
+                            )
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(80.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun InfoChip(text: String) {
+    Surface(
+        shape = RoundedCornerShape(8.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant
+    ) {
+        Text(
+            text,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+            style = MaterialTheme.typography.labelSmall
+        )
+    }
+}
+
+@Composable
+private fun DetailSection(title: String, content: String) {
+    Column(modifier = Modifier.padding(vertical = 8.dp)) {
+        Text(
+            title,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(
+            content,
+            style = MaterialTheme.typography.bodyMedium
+        )
+    }
+}
+
+@Composable
+private fun ReviewItem(review: Review) {
+    Column {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Surface(
+                modifier = Modifier.size(36.dp),
+                shape = CircleShape,
+                color = CityPharmaColors.PrimaryBlueContainer
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Text(
+                        review.userName.first().toString(),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = CityPharmaColors.PrimaryBlue
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.width(12.dp))
+            Column {
+                Text(review.userName, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium)
+                Row {
+                    repeat(5) { i ->
+                        Icon(
+                            if (i < review.rating.toInt()) Icons.Filled.Star else Icons.Outlined.StarBorder,
+                            null,
+                            tint = CityPharmaColors.AccentOrange,
+                            modifier = Modifier.size(14.dp)
+                        )
+                    }
+                }
+            }
+        }
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(review.comment, style = MaterialTheme.typography.bodyMedium)
+    }
+}
+```
+
+```kotlin
+// Screen 7: CartScreen.kt
+package com.citypharma.app.ui.screens
+
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.outlined.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
+import com.citypharma.app.data.models.*
+import com.citypharma.app.navigation.Screen
+import com.citypharma.app.ui.theme.CityPharmaColors
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun CartScreen(navController: NavController) {
+    var couponCode by remember { mutableStateOf("") }
+    var couponApplied by remember { mutableStateOf(false) }
+
+    val cartItems = remember {
+        mutableStateListOf(
+            CartItem("1", Medicine("1", "Dolo 650mg", "Paracetamol", manufacturer = "Micro Labs", mrp = 30.0, discountedPrice = 26.0, packSize = "15 tablets"), 2),
+            CartItem("2", Medicine("2", "Crocin Advance", "Paracetamol", manufacturer = "GSK", mrp = 25.0, discountedPrice = 22.0, packSize = "20 tablets"), 1),
+            CartItem("3", Medicine("3", "Pan 40mg", "Pantoprazole", manufacturer = "Alkem", mrp = 65.0, discountedPrice = 55.0, packSize = "15 tablets", prescriptionRequired = true), 1),
+        )
+    }
+
+    val subtotal = cartItems.sumOf { (it.medicine.discountedPrice ?: it.medicine.mrp) * it.quantity }
+    val discount = cartItems.sumOf { (it.medicine.mrp - (it.medicine.discountedPrice ?: it.medicine.mrp)) * it.quantity }
+    val gst = subtotal * 0.05
+    val deliveryCharges = if (subtotal > 499) 0.0 else 40.0
+    val couponDiscount = if (couponApplied) 25.0 else 0.0
+    val total = subtotal + gst + deliveryCharges - couponDiscount
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    Column {
+                        Text("Shopping Cart", fontWeight = FontWeight.SemiBold)
+                        Text(
+                            "${cartItems.size} items",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                },
+                navigationIcon = {
+                    IconButton(onClick = { navController.popBackStack() }) {
+                        Icon(Icons.Default.ArrowBack, "Back")
+                    }
+                },
+                actions = {
+                    TextButton(onClick = { cartItems.clear() }) {
+                        Text("Clear All", color = CityPharmaColors.Error)
+                    }
+                }
+            )
+        },
+        bottomBar = {
+            if (cartItems.isNotEmpty()) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shadowElevation = 8.dp,
+                    color = MaterialTheme.colorScheme.surface
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column {
+                                Text(
+                                    "Grand Total",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Text(
+                                    "₹${String.format("%.2f", total)}",
+                                    style = MaterialTheme.typography.headlineSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = CityPharmaColors.PrimaryBlue
+                                )
+                            }
+                            Button(
+                                onClick = { navController.navigate(Screen.Checkout.route) },
+                                shape = RoundedCornerShape(14.dp),
+                                modifier = Modifier.height(52.dp),
+                                contentPadding = PaddingValues(horizontal = 32.dp)
+                            ) {
+                                Text("Checkout", fontWeight = FontWeight.SemiBold)
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Icon(Icons.Default.ArrowForward, null, Modifier.size(18.dp))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    ) { padding ->
+        if (cartItems.isEmpty()) {
+            // Empty Cart
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("🛒", fontSize = 64.sp)
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text("Your cart is empty", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text("Add medicines to get started", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(modifier = Modifier.height(24.dp))
+                    Button(
+                        onClick = { navController.navigate(Screen.Search.route) },
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Text("Browse Medicines")
+                    }
+                }
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding),
+                contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                // Cart Items
+                items(cartItems, key = { it.id }) { item ->
+                    CartItemCard(
+                        item = item,
+                        onQuantityChange = { newQty ->
+                            val index = cartItems.indexOf(item)
+                            if (newQty > 0) cartItems[index] = item.copy(quantity = newQty)
+                            else cartItems.remove(item)
+                        },
+                        onRemove = { cartItems.remove(item) }
+                    )
+                }
+
+                // Coupon Section
+                item {
+                    Card(
+                        shape = RoundedCornerShape(12.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        elevation = CardDefaults.cardElevation(2.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(Icons.Outlined.LocalOffer, null, tint = CityPharmaColors.SecondaryGreen)
+                            Spacer(modifier = Modifier.width(12.dp))
+                            OutlinedTextField(
+                                value = couponCode,
+                                onValueChange = { couponCode = it.uppercase() },
+                                placeholder = { Text("Enter coupon code") },
+                                modifier = Modifier.weight(1f),
+                                singleLine = true,
+                                shape = RoundedCornerShape(8.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            TextButton(
+                                onClick = { couponApplied = couponCode.isNotBlank() }
+                            ) {
+                                Text("Apply", fontWeight = FontWeight.Bold)
+                            }
+                        }
+                        if (couponApplied) {
+                            Row(
+                                modifier = Modifier.padding(start = 12.dp, bottom = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(Icons.Default.CheckCircle, null, tint = CityPharmaColors.SecondaryGreen, modifier = Modifier.size(16.dp))
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text("Coupon applied! ₹25 off", style = MaterialTheme.typography.bodySmall, color = CityPharmaColors.SecondaryGreen)
+                            }
+                        }
+                    }
+                }
+
+                // Price Summary
+                item {
+                    Card(
+                        shape = RoundedCornerShape(12.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        elevation = CardDefaults.cardElevation(2.dp)
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Text("Price Summary", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                            Spacer(modifier = Modifier.height(12.dp))
+                            PriceRow("Subtotal", "₹${String.format("%.2f", subtotal)}")
+                            PriceRow("Discount", "-₹${String.format("%.2f", discount)}", CityPharmaColors.SecondaryGreen)
+                            PriceRow("GST (5%)", "₹${String.format("%.2f", gst)}")
+                            PriceRow(
+                                "Delivery Charges",
+                                if (deliveryCharges == 0.0) "FREE" else "₹${deliveryCharges.toInt()}",
+                                if (deliveryCharges == 0.0) CityPharmaColors.SecondaryGreen else null
+                            )
+                            if (couponApplied) {
+                                PriceRow("Coupon Discount", "-₹${couponDiscount.toInt()}", CityPharmaColors.SecondaryGreen)
+                            }
